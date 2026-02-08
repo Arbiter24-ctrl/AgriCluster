@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Fonts } from '@/constants/theme';
+import LoginForm from '@/components/login-form';
 
 export default function TabTwoScreen() {
   return (
@@ -30,6 +31,7 @@ export default function TabTwoScreen() {
           Explore
         </ThemedText>
       </ThemedView>
+      <LoginForm />
       <ThemedText>This app includes example code to help you get started.</ThemedText>
       <Collapsible title="File-based routing">
         <ThemedText>
