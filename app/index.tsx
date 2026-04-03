@@ -2,14 +2,10 @@ import { useAuth } from '@/context/AuthContext';
 import { Redirect } from 'expo-router';
 
 export default function EntryPoint() {
-  const { role } = useAuth();
+  const { user } = useAuth();
 
-  if (role === 'farmer') {
-    return <Redirect href="/(farmer)/home" />;
-  }
-
-  if (role === 'buyer') {
-    return <Redirect href="/(buyer)/home" />;
+  if (user) {
+    return <Redirect href="/(app)/home" />;
   }
 
   return <Redirect href="/(auth)" />;

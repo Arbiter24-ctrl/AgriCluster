@@ -1,39 +1,72 @@
 import { buyers, farmers, matchItems, produceItems, requirementItems } from '../constants/mockData';
-import { BuyerProfile, ChatThread, ClusterInfo, FarmerProfile, MatchItem, NotificationItem, ProduceItem, RequirementItem, StatisticCard } from '../types/models';
+import { ChatThread, ClusterInfo, MatchItem, NotificationItem, ProduceItem, RequirementItem, StatisticCard, UserProfile } from '../types/models';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function fetchDashboardStats(role: 'farmer' | 'buyer'): Promise<StatisticCard[]> {
+export async function fetchDashboardStats(): Promise<StatisticCard[]> {
   await delay(600);
 
-  if (role === 'farmer') {
-    return [
-      { title: 'Total Produce', value: produceItems.length, subtitle: 'Items listed' },
-      { title: 'Active Matches', value: 5, subtitle: 'Open leads' },
-      { title: 'Nearby Buyers', value: buyers.length, subtitle: 'Within 150km' },
-    ];
-  }
-
   return [
-    { title: 'Requests', value: requirementItems.length, subtitle: 'Active sourcing needs' },
-    { title: 'Recommended Farms', value: farmers.length, subtitle: 'Quality matches' },
-    { title: 'Open Matches', value: 4, subtitle: 'Fresh leads' },
+    { title: 'Total Produce Listed', value: produceItems.length, subtitle: 'Items in inventory' },
+    { title: 'Active Matches', value: 9, subtitle: 'Buy & sell opportunities' },
+    { title: 'Available Connections', value: farmers.length + buyers.length, subtitle: 'Farmers & buyers' },
   ];
 }
 
-export async function fetchMatches(role: 'farmer' | 'buyer'): Promise<MatchItem[]> {
+export async function fetchMatches(
+  limit: number = 50,
+  offset: number = 0,
+  userPostedRequirements?: any[],
+  userPostedProduce?: any[]
+): Promise<MatchItem[]> {
   await delay(550);
 
-  if (role === 'farmer') {
-    return matchItems.filter((item) => item.type === 'buyer');
+  // Smart matching logic
+  let matches: MatchItem[] = [];
+
+  // If user has posted requirements, show farmers with matching produce
+  if (userPostedRequirements && userPostedRequirements.length > 0) {
+    for (const requirement of userPostedRequirements) {
+      // Find all matches for this requirement
+      const requirementMatches = matchItems.filter(
+        (item) =>
+          item.crop.toLowerCase() === requirement.commodity.toLowerCase() &&
+          item.type === 'farm'
+      );
+      matches = [...matches, ...requirementMatches];
+    }
   }
 
-  return matchItems.filter((item) => item.type === 'farm');
+  // If user has posted produce, show buyers with matching requirements
+  if (userPostedProduce && userPostedProduce.length > 0) {
+    for (const produce of userPostedProduce) {
+      // Find all buyers looking for this crop
+      const produceMatches = matchItems.filter(
+        (item) =>
+          item.crop.toLowerCase() === produce.cropName.toLowerCase() &&
+          item.type === 'buyer'
+      );
+      matches = [...matches, ...produceMatches];
+    }
+  }
+
+  // If no posts, return all matches
+  if (matches.length === 0) {
+    matches = matchItems;
+  }
+
+  // Remove duplicates
+  const uniqueMatches = Array.from(
+    new Map(matches.map((item) => [item.id, item])).values()
+  );
+
+  // Apply pagination
+  return uniqueMatches.slice(offset, offset + limit);
 }
 
-export async function fetchMapMarkers(role: 'farmer' | 'buyer'): Promise<MatchItem[]> {
+export async function fetchMapMarkers(): Promise<MatchItem[]> {
   await delay(500);
-  return fetchMatches(role);
+  return matchItems;
 }
 
 export async function submitProduce(produce: Omit<ProduceItem, 'id'>): Promise<ProduceItem> {
@@ -50,9 +83,8 @@ export async function submitRequirement(req: Omit<RequirementItem, 'id'>): Promi
   return newItem;
 }
 
-export async function fetchClusters(role: 'farmer' | 'buyer'): Promise<ClusterInfo[]> {
+export async function fetchClusters(): Promise<ClusterInfo[]> {
   await delay(600);
-  const matches = await fetchMatches(role);
 
   // Mock DBSCAN cluster grouping / viability score
   const clusterByArea = [
@@ -66,49 +98,46 @@ export async function fetchClusters(role: 'farmer' | 'buyer'): Promise<ClusterIn
   }));
 }
 
-export async function fetchSemanticMatches(role: 'farmer' | 'buyer', query: string): Promise<MatchItem[]> {
+export async function fetchSemanticMatches(query: string): Promise<MatchItem[]> {
   await delay(500);
-  const all = await fetchMatches(role);
+  const all = await fetchMatches();
   return all
     .map((item) => ({ ...item, similarityScore: Math.max(40, Math.min(100, Math.round(100 - Math.abs(query.length - item.crop.length) * 2 + Math.random() * 10))) }))
     .sort((a, b) => b.similarityScore - a.similarityScore);
 }
 
-export async function fetchNotifications(role: 'farmer' | 'buyer'): Promise<NotificationItem[]> {
+export async function fetchNotifications(): Promise<NotificationItem[]> {
   await delay(300);
   return [
-    { id: 'n-1', title: 'New match found', message: 'A buyer match with high similarity score is available.', time: '2m ago', read: false },
+    { id: 'n-1', title: 'New match found', message: 'A high-quality match is available.', time: '2m ago', read: false },
     { id: 'n-2', title: 'Cluster update', message: 'A nearby supply cluster just got 4 more farms.', time: '12m ago', read: true },
-    { id: 'n-3', title: 'Action required', message: 'Please confirm the latest request from Nairobi buyer.', time: '1h ago', read: false },
+    { id: 'n-3', title: 'Action required', message: 'Please confirm the latest connection request.', time: '1h ago', read: false },
   ];
 }
 
-export async function fetchChatThreads(role: 'farmer' | 'buyer'): Promise<ChatThread[]> {
+export async function fetchChatThreads(): Promise<ChatThread[]> {
   await delay(350);
   return [
-    { threadId: 't-1', matchId: 'match-101', lastActive: '5m ago', unread: 2, lastMessage: 'Are you ready to dispatch 2 tons of maize?' },
+    { threadId: 't-1', matchId: 'match-101', lastActive: '5m ago', unread: 2, lastMessage: 'Are you ready to complete this transaction?' },
     { threadId: 't-2', matchId: 'match-102', lastActive: '1h ago', unread: 0, lastMessage: 'Let’s finalize the delivery schedule.' },
   ];
 }
 
-export async function fetchUserByRole(role: 'farmer' | 'buyer'): Promise<FarmerProfile | BuyerProfile> {
-  await delay(350);
-  return role === 'farmer' ? farmers[0] : buyers[0];
-}
-
-export async function login(email: string, password: string): Promise<{ profile: FarmerProfile | BuyerProfile; role: 'farmer' | 'buyer' }> {
+export async function login(email: string, password: string): Promise<{ profile: UserProfile }> {
   await delay(600);
 
   // Check farmers
   const farmer = farmers.find(f => f.email === email && f.password === password);
   if (farmer) {
-    return { profile: farmer, role: 'farmer' };
+    const { password: _, ...profile } = farmer;
+    return { profile };
   }
 
   // Check buyers
   const buyer = buyers.find(b => b.email === email && b.password === password);
   if (buyer) {
-    return { profile: buyer, role: 'buyer' };
+    const { password: _, ...profile } = buyer;
+    return { profile };
   }
 
   throw new Error('Invalid credentials');

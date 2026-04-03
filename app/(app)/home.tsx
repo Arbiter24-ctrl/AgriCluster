@@ -1,16 +1,13 @@
-import { Card } from '@/components/ui/Card';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import { fetchDashboardStats } from '@/services/api';
 import { StatisticCard } from '@/types/models';
-import { Link } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function UnifiedHome() {
   const { user } = useAuth();
-  const [farmerStats, setFarmerStats] = useState<StatisticCard[]>([]);
-  const [buyerStats, setBuyerStats] = useState<StatisticCard[]>([]);
+  const [stats, setStats] = useState<StatisticCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,10 +15,8 @@ export default function UnifiedHome() {
     setLoading(true);
     setError(null);
     try {
-      const farmer = await fetchDashboardStats('farmer');
-      const buyer = await fetchDashboardStats('buyer');
-      setFarmerStats(farmer);
-      setBuyerStats(buyer);
+      const data = await fetchDashboardStats();
+      setStats(data);
     } catch {
       setError('Failed to load dashboard stats');
     } finally {
@@ -37,44 +32,24 @@ export default function UnifiedHome() {
     <ScrollView
       style={styles.page}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={Colors.primary} />}
       showsVerticalScrollIndicator={false}>
+      {/* Header Section */}
       <View style={styles.header}>
         <View style={styles.greeting}>
           <Text style={styles.emoji}>🌾🏪</Text>
           <View>
-            <Text style={styles.title}>Welcome,</Text>
-            <Text style={styles.welcome}>{user?.name || 'User'}!</Text>
+            <Text style={styles.title}>Welcome back,</Text>
+            <Text style={styles.welcome}>{user?.name || 'User'}</Text>
           </View>
         </View>
         <Text style={styles.subtitle}>Farm & Trade in One Platform</Text>
       </View>
 
-      <View style={styles.quickActions}>
-        <Text style={styles.sectionTitle}>What would you like to do?</Text>
-        <View style={styles.actionGrid}>
-          <Link href="/add?mode=requirement" style={styles.actionCard}>
-            <Text style={styles.actionIcon}>📝</Text>
-            <Text style={styles.actionText}>Post Requirement</Text>
-          </Link>
-          <Link href="/add?mode=produce" style={styles.actionCard}>
-            <Text style={styles.actionIcon}>➕</Text>
-            <Text style={styles.actionText}>Add Produce</Text>
-          </Link>
-          <Link href="/matches" style={styles.actionCard}>
-            <Text style={styles.actionIcon}>💬</Text>
-            <Text style={styles.actionText}>Find Matches</Text>
-          </Link>
-          <Link href="/map" style={styles.actionCard}>
-            <Text style={styles.actionIcon}>📍</Text>
-            <Text style={styles.actionText}>View Map</Text>
-          </Link>
-        </View>
-      </View>
-
+      {/* Dashboard Stats */}
       {loading ? (
         <View style={styles.loadingContainer}>
-          <Text style={styles.status}>Loading dashboard...</Text>
+          <Text style={styles.status}>Loading your dashboard...</Text>
         </View>
       ) : error ? (
         <View style={styles.errorContainer}>
@@ -83,45 +58,46 @@ export default function UnifiedHome() {
         </View>
       ) : (
         <>
-          <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>🌾 Your Farm Activity</Text>
-            <View style={styles.grid}>
-              {farmerStats.map((item) => (
-                <Card key={item.title} style={styles.cardItem}>
-                  <Text style={styles.statTitle}>{item.title}</Text>
-                  <Text style={styles.statValue}>{item.value}</Text>
-                  <Text style={styles.statSubtitle}>{item.subtitle}</Text>
-                </Card>
+          <View style={styles.statsContainer}>
+            <Text style={styles.sectionLabel}>Activity Overview</Text>
+            <View style={styles.statsGrid}>
+              {stats.map((item, index) => (
+                <View key={item.title} style={[styles.statCard, index === 0 && styles.statCard1, index === 1 && styles.statCard2, index === 2 && styles.statCard3]}>
+                  <View style={styles.statTop}>
+                    <Text style={styles.statLabel}>{item.title}</Text>
+                    <Text style={styles.statIcon}>{['📦', '💚', '👥'][index]}</Text>
+                  </View>
+                  <Text style={styles.statNumber}>{item.value}</Text>
+                  <Text style={styles.statDesc}>{item.subtitle}</Text>
+                </View>
               ))}
             </View>
           </View>
 
-          <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>🏪 Your Buying Activity</Text>
-            <View style={styles.grid}>
-              {buyerStats.map((item) => (
-                <Card key={item.title} style={styles.cardItem}>
-                  <Text style={styles.statTitle}>{item.title}</Text>
-                  <Text style={styles.statValue}>{item.value}</Text>
-                  <Text style={styles.statSubtitle}>{item.subtitle}</Text>
-                </Card>
-              ))}
+          {/* Pro Tips Section */}
+          <View style={styles.tipsContainer}>
+            <View style={styles.tipsHeader}>
+              <Text style={styles.sectionLabel}>💡 Pro Tips</Text>
             </View>
-          </View>
-
-          <View style={styles.tipsSection}>
-            <Text style={styles.sectionTitle}>💡 Pro Tips</Text>
-            <View style={styles.tipCard}>
-              <Text style={styles.tipTitle}>Market Timing</Text>
-              <Text style={styles.tipText}>
-                Sell in early morning for 15-20% higher prices. Buy mid-day for better selection.
-              </Text>
-            </View>
-            <View style={styles.tipCard}>
-              <Text style={styles.tipTitle}>Quality = Profit</Text>
-              <Text style={styles.tipText}>
-                Well-presented produce sells 30% faster. Well-written requirements get better offers.
-              </Text>
+            <View style={styles.tipsList}>
+              <View style={styles.tipCard}>
+                <View style={styles.tipIconBg}>
+                  <Text style={styles.tipIcon}>⏰</Text>
+                </View>
+                <View style={styles.tipContent}>
+                  <Text style={styles.tipTitle}>Market Timing</Text>
+                  <Text style={styles.tipText}>Sell early morning for 15-20% better prices. Buy mid-day for better selection.</Text>
+                </View>
+              </View>
+              <View style={styles.tipCard}>
+                <View style={styles.tipIconBg}>
+                  <Text style={styles.tipIcon}>✨</Text>
+                </View>
+                <View style={styles.tipContent}>
+                  <Text style={styles.tipTitle}>Quality Matters</Text>
+                  <Text style={styles.tipText}>Quality produce sells 30% faster. Well-written requirements get better offers.</Text>
+                </View>
+              </View>
             </View>
           </View>
         </>
@@ -131,33 +107,196 @@ export default function UnifiedHome() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Colors.background },
-  content: { padding: 18, paddingBottom: 28 },
-  header: { marginBottom: 24 },
-  greeting: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  emoji: { fontSize: 32, marginRight: 12 },
-  title: { fontSize: 18, fontWeight: '600', color: Colors.textDark },
-  welcome: { fontSize: 24, fontWeight: '800', color: Colors.primary },
-  subtitle: { color: Colors.textLight, fontSize: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.primary, marginBottom: 12 },
-  quickActions: { marginBottom: 20 },
-  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  actionCard: { width: '48%', backgroundColor: Colors.card, borderRadius: 12, padding: 16, marginBottom: 12, alignItems: 'center', borderWidth: 1, borderColor: Colors.border },
-  actionIcon: { fontSize: 24, marginBottom: 8 },
-  actionText: { fontSize: 13, fontWeight: '600', color: Colors.textDark, textAlign: 'center' },
-  statsSection: { marginBottom: 20 },
-  loadingContainer: { padding: 20, alignItems: 'center' },
-  status: { color: Colors.textLight },
-  errorContainer: { padding: 20, alignItems: 'center', backgroundColor: Colors.card, borderRadius: 12, borderWidth: 1, borderColor: Colors.border },
-  errorIcon: { fontSize: 28, marginBottom: 8 },
-  error: { color: Colors.textDark, fontWeight: '600' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  cardItem: { width: '48%', marginBottom: 10 },
-  statTitle: { fontSize: 12, fontWeight: '600', color: Colors.textLight, marginBottom: 4 },
-  statValue: { fontSize: 20, fontWeight: '800', color: Colors.primary, marginBottom: 4 },
-  statSubtitle: { fontSize: 11, color: Colors.textLight },
-  tipsSection: { marginBottom: 20 },
-  tipCard: { backgroundColor: Colors.card, borderRadius: 12, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: Colors.border },
-  tipTitle: { fontSize: 14, fontWeight: '700', color: Colors.primary, marginBottom: 6 },
-  tipText: { fontSize: 13, color: Colors.textDark, lineHeight: 18 },
+  page: {
+    flex: 1,
+    backgroundColor: Colors.background,
+    paddingTop: 12,
+  },
+  content: {
+    padding: 20,
+    paddingBottom: 100,
+  },
+
+  // Header
+  header: {
+    marginBottom: 32,
+  },
+  greeting: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  emoji: {
+    fontSize: 40,
+    marginRight: 16,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: Colors.textLight,
+    marginBottom: 4,
+  },
+  welcome: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: Colors.primary,
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: Colors.textLight,
+    fontWeight: '500',
+  },
+
+  // Section Labels
+  sectionLabel: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.textDark,
+    marginBottom: 14,
+  },
+
+  // Stats Section
+  statsContainer: {
+    marginBottom: 32,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  statCard: {
+    width: '31%',
+    borderRadius: 14,
+    padding: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
+    shadowColor: Colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  statCard1: {
+    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+    borderLeftWidth: 3,
+    borderLeftColor: '#FF6B6B',
+  },
+  statCard2: {
+    backgroundColor: 'rgba(43, 122, 11, 0.1)',
+    borderLeftWidth: 3,
+    borderLeftColor: Colors.primary,
+  },
+  statCard3: {
+    backgroundColor: 'rgba(78, 205, 196, 0.1)',
+    borderLeftWidth: 3,
+    borderLeftColor: '#4ECDC4',
+  },
+  statTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  statLabel: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: Colors.textLight,
+    flex: 1,
+    lineHeight: 13,
+  },
+  statIcon: {
+    fontSize: 18,
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: Colors.textDark,
+    marginBottom: 4,
+  },
+  statDesc: {
+    fontSize: 9.5,
+    color: Colors.textLight,
+    fontWeight: '500',
+    lineHeight: 12,
+  },
+
+  // Loading & Error
+  loadingContainer: {
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
+  status: {
+    color: Colors.textLight,
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  errorContainer: {
+    padding: 20,
+    alignItems: 'center',
+    backgroundColor: '#FFE5E5',
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.danger,
+  },
+  errorIcon: {
+    fontSize: 32,
+    marginBottom: 8,
+  },
+  error: {
+    color: Colors.danger,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+
+  // Tips Section
+  tipsContainer: {
+    marginBottom: 20,
+  },
+  tipsHeader: {
+    marginBottom: 14,
+  },
+  tipsList: {
+  },
+  tipCard: {
+    flexDirection: 'row',
+    backgroundColor: Colors.card,
+    borderRadius: 14,
+    padding: 16,
+    alignItems: 'flex-start',
+    marginBottom: 12,
+    shadowColor: Colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  tipIconBg: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: 'rgba(43, 122, 11, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+    marginTop: 2,
+  },
+  tipIcon: {
+    fontSize: 22,
+  },
+  tipContent: {
+    flex: 1,
+  },
+  tipTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.textDark,
+    marginBottom: 4,
+  },
+  tipText: {
+    fontSize: 12,
+    color: Colors.textLight,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
 });
