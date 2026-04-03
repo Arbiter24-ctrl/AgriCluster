@@ -3,13 +3,41 @@ import React, { createContext, ReactNode, useContext, useState } from 'react';
 import { login as apiLogin } from '../services/api';
 import { UserProfile } from '../types/models';
 
+export interface PostedProduce {
+  id: string;
+  cropName: string;
+  volumeKg: string;
+  harvestDate: string;
+  quality: string;
+  price?: string;
+  imageUri?: string;
+  postedAt: string;
+}
+
+export interface PostedRequirement {
+  id: string;
+  commodity: string;
+  buyerVolume: string;
+  preferredDate: string;
+  radiusKm: string;
+  location: string;
+  imageUri?: string;
+  postedAt: string;
+}
+
 interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   error: string | null;
+  postedProduce: PostedProduce[];
+  postedRequirements: PostedRequirement[];
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  addPostedProduce: (produce: PostedProduce) => void;
+  addPostedRequirement: (requirement: PostedRequirement) => void;
+  removePostedProduce: (id: string) => void;
+  removePostedRequirement: (id: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -18,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [postedProduce, setPostedProduce] = useState<PostedProduce[]>([]);
+  const [postedRequirements, setPostedRequirements] = useState<PostedRequirement[]>([]);
   const router = useRouter();
 
   const login = async (email: string, password: string) => {
@@ -62,12 +92,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
+    setPostedProduce([]);
+    setPostedRequirements([]);
     setError(null);
     router.push('/(auth)' as never);
   };
 
+  const addPostedProduce = (produce: PostedProduce) => {
+    setPostedProduce([...postedProduce, produce]);
+  };
+
+  const addPostedRequirement = (requirement: PostedRequirement) => {
+    setPostedRequirements([...postedRequirements, requirement]);
+  };
+
+  const removePostedProduce = (id: string) => {
+    setPostedProduce(postedProduce.filter((item) => item.id !== id));
+  };
+
+  const removePostedRequirement = (id: string) => {
+    setPostedRequirements(postedRequirements.filter((item) => item.id !== id));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        error,
+        login,
+        register,
+        logout,
+        postedProduce,
+        postedRequirements,
+        addPostedProduce,
+        addPostedRequirement,
+        removePostedProduce,
+        removePostedRequirement,
+      }}>
       {children}
     </AuthContext.Provider>
   );

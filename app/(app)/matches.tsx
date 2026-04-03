@@ -12,7 +12,7 @@ const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
 const CARD_WIDTH = SCREEN_WIDTH - 32;
 
 export default function UnifiedMatches() {
-  const { user } = useAuth();
+  const { user, postedRequirements, postedProduce } = useAuth();
   const router = useRouter();
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,13 +52,14 @@ export default function UnifiedMatches() {
   useEffect(() => {
     loadMatches();
     loadMapData();
-  }, [user]);
+  }, [user, postedRequirements, postedProduce]);
 
   const loadMatches = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchMatches();
+      // Pass posted items to intelligent matching
+      const data = await fetchMatches(50, 0, postedRequirements, postedProduce);
       setMatches(data);
       setCurrentIndex(0);
     } catch {
@@ -240,6 +241,8 @@ export default function UnifiedMatches() {
           </Animated.View>
         </View>
       </View>
+    
+
 
       {/* Like/Reject Buttons */}
       <View style={styles.actionsContainer}>
@@ -251,16 +254,6 @@ export default function UnifiedMatches() {
         <Pressable style={[styles.actionBtn, styles.primaryActionBtn]} onPress={() => swipeCard('right')}>
           <Text style={styles.actionIcon}>💚</Text>
           <Text style={[styles.actionLabel, styles.primaryActionLabel]}>Connect</Text>
-        </Pressable>
-      </View>
-
-      {/* Navigation Links */}
-      <View style={styles.footerNav}>
-        <Pressable
-          style={styles.navLink}
-          onPress={() => router.push('/chats' as any)}>
-          <Text style={styles.navIcon}>💬</Text>
-          <Text style={styles.navLabel}>Chats</Text>
         </Pressable>
       </View>
         </>
@@ -400,11 +393,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 20,
+    paddingVertical: 12,
   },
   cardFrame: {
     width: CARD_WIDTH,
-    height: 560,
+    height: 500,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -550,12 +543,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 40,
     paddingTop: 12,
-    paddingBottom: 24,
+    paddingBottom: 20,
   },
   actionBtn: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 90,
+    height: 90,
+    borderRadius: 18,
     backgroundColor: Colors.card,
     justifyContent: 'center',
     alignItems: 'center',
@@ -572,36 +565,17 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   actionIcon: {
-    fontSize: 28,
-    marginBottom: 4,
+    fontSize: 32,
+    marginBottom: 6,
   },
   actionLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: Colors.textDark,
     letterSpacing: 0.5,
   },
   primaryActionLabel: {
     color: Colors.card,
-  },
-  footerNav: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 24,
-    paddingBottom: 16,
-  },
-  navLink: {
-    alignItems: 'center',
-    padding: 8,
-  },
-  navIcon: {
-    fontSize: 20,
-    marginBottom: 4,
-  },
-  navLabel: {
-    fontSize: 11,
-    color: Colors.textLight,
-    fontWeight: '600',
   },
   loadingEmoji: {
     fontSize: 56,

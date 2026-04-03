@@ -1,25 +1,19 @@
 import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
-import { fetchChatThreads, fetchDashboardStats, fetchNotifications } from '@/services/api';
-import { ChatThread, NotificationItem } from '@/types/models';
+import { fetchDashboardStats, fetchNotifications } from '@/services/api';
+import { NotificationItem } from '@/types/models';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-type ViewTab = 'profile' | 'notifications' | 'chats';
+type ViewTab = 'profile' | 'notifications';
 
 export default function UnifiedProfile() {
   const { user, logout } = useAuth();
   const [stats, setStats] = useState<{ title: string; value: number; subtitle: string }[]>([]);
   const [activeTab, setActiveTab] = useState<ViewTab>('profile');
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [chatThreads, setChatThreads] = useState<ChatThread[]>([]);
-  const [message, setMessage] = useState('');
-  const [selectedThreadMessages, setSelectedThreadMessages] = useState<Array<{ id: string; text: string; sender: 'me' | 'them'; time: string }>>([
-    { id: 'm1', text: 'Hi there! Interested in your listing.', sender: 'them', time: '09:12' },
-    { id: 'm2', text: 'Great! When do you need delivery?', sender: 'me', time: '09:13' },
-  ]);
   const router = useRouter();
 
   useEffect(() => {
@@ -30,10 +24,8 @@ export default function UnifiedProfile() {
     try {
       const statsData = await fetchDashboardStats();
       const notifData = await fetchNotifications();
-      const chatsData = await fetchChatThreads();
       setStats(statsData);
       setNotifications(notifData);
-      setChatThreads(chatsData);
     } catch {
       // Loading failed
     }
@@ -41,12 +33,6 @@ export default function UnifiedProfile() {
 
   const handleEditProfile = () => {
     router.push('/edit-profile' as any);
-  };
-
-  const sendMessage = () => {
-    if (!message.trim()) return;
-    setSelectedThreadMessages((prev) => [...prev, { id: `m${Date.now()}`, text: message.trim(), sender: 'me', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]);
-    setMessage('');
   };
 
   return (
@@ -62,11 +48,6 @@ export default function UnifiedProfile() {
           style={[styles.tab, activeTab === 'notifications' && styles.tabActive]}
           onPress={() => setActiveTab('notifications')}>
           <Text style={[styles.tabText, activeTab === 'notifications' && styles.tabTextActive]}>🔔 Alerts</Text>
-        </Pressable>
-        <Pressable
-          style={[styles.tab, activeTab === 'chats' && styles.tabActive]}
-          onPress={() => setActiveTab('chats')}>
-          <Text style={[styles.tabText, activeTab === 'chats' && styles.tabTextActive]}>💬 Chats</Text>
         </Pressable>
       </View>
 
@@ -135,7 +116,7 @@ export default function UnifiedProfile() {
             <Button title="Logout" onPress={logout} variant="secondary" style={styles.bottomBtn} />
           </View>
         </ScrollView>
-      ) : activeTab === 'notifications' ? (
+      ) : (
         <ScrollView style={styles.content} contentContainerStyle={styles.contentPadded} showsVerticalScrollIndicator={false}>
           <Text style={styles.tabTitle}>Notifications</Text>
           <Text style={styles.tabSubtitle}>Alerts and updates</Text>
@@ -152,44 +133,6 @@ export default function UnifiedProfile() {
             ))
           )}
         </ScrollView>
-      ) : (
-        <View style={styles.chatContainer}>
-          <KeyboardAvoidingView style={styles.chatContent} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={80}>
-            <View style={styles.chatThreads}>
-              {chatThreads.length > 0 ? (
-                <ScrollView showsVerticalScrollIndicator={false}>
-                  {chatThreads.map((thread) => (
-                    <Pressable key={thread.threadId} style={styles.threadCard}>
-                      <View style={styles.threadInfo}>
-                        <Text style={styles.threadTitle}>{thread.matchId}</Text>
-                        <Text style={styles.threadPreview}>{thread.lastMessage}</Text>
-                      </View>
-                      <View style={styles.threadMeta}>
-                        <Text style={styles.threadTime}>{thread.lastActive}</Text>
-                        {thread.unread > 0 && <View style={styles.unreadBadge}><Text style={styles.unreadText}>{thread.unread}</Text></View>}
-                      </View>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              ) : (
-                <Text style={styles.emptyText}>No chat threads yet.</Text>
-              )}
-            </View>
-
-            <View style={styles.messageInputContainer}>
-              <TextInput
-                style={styles.messageInput}
-                value={message}
-                onChangeText={setMessage}
-                placeholder="Type message..."
-                placeholderTextColor={Colors.textLight}
-              />
-              <TouchableOpacity style={styles.sendBtn} onPress={sendMessage}>
-                <Text style={styles.sendText}>Send</Text>
-              </TouchableOpacity>
-            </View>
-          </KeyboardAvoidingView>
-        </View>
       )}
     </View>
   );
@@ -424,87 +367,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
     marginTop: 20,
-  },
-  chatContainer: {
-    flex: 1,
-  },
-  chatContent: {
-    flex: 1,
-  },
-  chatThreads: {
-    flex: 1,
-    paddingHorizontal: 18,
-    paddingTop: 12,
-  },
-  threadCard: {
-    flexDirection: 'row',
-    backgroundColor: Colors.card,
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  threadInfo: {
-    flex: 1,
-  },
-  threadTitle: {
-    fontWeight: '700',
-    fontSize: 14,
-    color: Colors.textDark,
-    marginBottom: 2,
-  },
-  threadPreview: {
-    fontSize: 13,
-    color: Colors.textLight,
-  },
-  threadMeta: {
-    alignItems: 'flex-end',
-  },
-  threadTime: {
-    fontSize: 12,
-    color: Colors.muted,
-    marginBottom: 4,
-  },
-  unreadBadge: {
-    backgroundColor: Colors.primary,
-    borderRadius: 10,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  unreadText: {
-    color: '#fff',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  messageInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.card,
-  },
-  messageInput: {
-    flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    marginRight: 8,
-  },
-  sendBtn: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  sendText: {
-    color: '#fff',
-    fontWeight: '700',
   },
 });

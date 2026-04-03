@@ -13,9 +13,55 @@ export async function fetchDashboardStats(): Promise<StatisticCard[]> {
   ];
 }
 
-export async function fetchMatches(): Promise<MatchItem[]> {
+export async function fetchMatches(
+  limit: number = 50,
+  offset: number = 0,
+  userPostedRequirements?: any[],
+  userPostedProduce?: any[]
+): Promise<MatchItem[]> {
   await delay(550);
-  return matchItems;
+
+  // Smart matching logic
+  let matches: MatchItem[] = [];
+
+  // If user has posted requirements, show farmers with matching produce
+  if (userPostedRequirements && userPostedRequirements.length > 0) {
+    for (const requirement of userPostedRequirements) {
+      // Find all matches for this requirement
+      const requirementMatches = matchItems.filter(
+        (item) =>
+          item.crop.toLowerCase() === requirement.commodity.toLowerCase() &&
+          item.type === 'farm'
+      );
+      matches = [...matches, ...requirementMatches];
+    }
+  }
+
+  // If user has posted produce, show buyers with matching requirements
+  if (userPostedProduce && userPostedProduce.length > 0) {
+    for (const produce of userPostedProduce) {
+      // Find all buyers looking for this crop
+      const produceMatches = matchItems.filter(
+        (item) =>
+          item.crop.toLowerCase() === produce.cropName.toLowerCase() &&
+          item.type === 'buyer'
+      );
+      matches = [...matches, ...produceMatches];
+    }
+  }
+
+  // If no posts, return all matches
+  if (matches.length === 0) {
+    matches = matchItems;
+  }
+
+  // Remove duplicates
+  const uniqueMatches = Array.from(
+    new Map(matches.map((item) => [item.id, item])).values()
+  );
+
+  // Apply pagination
+  return uniqueMatches.slice(offset, offset + limit);
 }
 
 export async function fetchMapMarkers(): Promise<MatchItem[]> {
