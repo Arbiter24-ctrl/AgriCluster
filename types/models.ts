@@ -1,15 +1,12 @@
-export type UserRole = 'farmer' | 'buyer' | null;
-
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
-  role: 'farmer' | 'buyer';
   phone?: string;
   location: string;
   address?: string;
-  businessType?: string;
-  farmName?: string;
+  farmName?: string; // If they're selling produce
+  businessName?: string; // If they're buying
   password?: string;
 }
 
@@ -49,6 +46,33 @@ export interface MatchItem {
   location: string;
   type: 'farm' | 'buyer';
   imageUrl?: string;
+}
+
+export interface ClusterInfo {
+  id: string;
+  name: string;
+  location: string;
+  farmCount: number;
+  radiusKm: number;
+  totalVolumeKg: number;
+  viabilityScore: number;
+  centroid: { latitude: number; longitude: number };
+}
+
+export interface NotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  time: string;
+  read: boolean;
+}
+
+export interface ChatThread {
+  threadId: string;
+  matchId: string;
+  lastActive: string;
+  unread: number;
+  lastMessage: string;
 }
 
 export interface StatisticCard {
