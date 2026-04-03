@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/Button';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
-import { fetchMatches } from '@/services/api';
-import { MatchItem } from '@/types/models';
+import { fetchClusters, fetchMapMarkers, fetchMatches } from '@/services/api';
+import { ClusterInfo, MatchItem } from '@/types/models';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
@@ -18,6 +18,9 @@ export default function UnifiedMatches() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewMode, setViewMode] = useState<'cards' | 'map'>('cards');
+  const [mapLocations, setMapLocations] = useState<MatchItem[]>([]);
+  const [clusters, setClusters] = useState<ClusterInfo[]>([]);
 
   const position = useRef(new Animated.ValueXY()).current;
   const scale = useRef(new Animated.Value(1)).current;
@@ -48,6 +51,7 @@ export default function UnifiedMatches() {
 
   useEffect(() => {
     loadMatches();
+    loadMapData();
   }, [user]);
 
   const loadMatches = async () => {
@@ -61,6 +65,17 @@ export default function UnifiedMatches() {
       setError('Unable to fetch matches.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMapData = async () => {
+    try {
+      const locations = await fetchMapMarkers();
+      const clusterData = await fetchClusters();
+      setMapLocations(locations);
+      setClusters(clusterData);
+    } catch {
+      // Map data is optional
     }
   };
 
@@ -151,16 +166,33 @@ export default function UnifiedMatches() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Matches</Text>
-        <View style={styles.progressSection}>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: `${progress}%` }]} />
-          </View>
-          <Text style={styles.progressText}>{currentIndex + 1}/{matches.length}</Text>
+        <View style={styles.viewToggleContainer}>
+          <Pressable
+            style={[styles.toggleBtn, viewMode === 'cards' && styles.toggleBtnActive]}
+            onPress={() => setViewMode('cards')}>
+            <Text style={[styles.toggleBtnText, viewMode === 'cards' && styles.toggleBtnTextActive]}>💳 Cards</Text>
+          </Pressable>
+          <Pressable
+            style={[styles.toggleBtn, viewMode === 'map' && styles.toggleBtnActive]}
+            onPress={() => setViewMode('map')}>
+            <Text style={[styles.toggleBtnText, viewMode === 'map' && styles.toggleBtnTextActive]}>🗺️ Map</Text>
+          </Pressable>
         </View>
+        {viewMode === 'cards' && (
+          <View style={styles.progressSection}>
+            <View style={styles.progressBar}>
+              <View style={[styles.progressFill, { width: `${progress}%` }]} />
+            </View>
+            <Text style={styles.progressText}>{currentIndex + 1}/{matches.length}</Text>
+          </View>
+        )}
       </View>
 
-      {/* Cards Container */}
-      <View style={styles.cardsContainer}>
+      {/* Content based on view mode */}
+      {viewMode === 'cards' ? (
+        <>
+          {/* Cards Container */}
+          <View style={styles.cardsContainer}>
         {/* Next Card Preview */}
         {nextMatch && (
           <View style={[styles.cardFrame, styles.nextCardFrame]}>
@@ -230,13 +262,43 @@ export default function UnifiedMatches() {
           <Text style={styles.navIcon}>💬</Text>
           <Text style={styles.navLabel}>Chats</Text>
         </Pressable>
-        <Pressable
-          style={styles.navLink}
-          onPress={() => router.push('/map' as any)}>
-          <Text style={styles.navIcon}>🗺️</Text>
-          <Text style={styles.navLabel}>Map</Text>
-        </Pressable>
       </View>
+        </>
+      ) : (
+        <>
+          {/* Map View */}
+          <ScrollView style={styles.mapContainer} contentContainerStyle={styles.mapContent} showsVerticalScrollIndicator={false}>
+            <Text style={styles.mapTitle}>Map & Clusters</Text>
+            <Text style={styles.mapNote}>Map integration is disabled in Expo. Install `react-native-maps` for full interactive map.</Text>
+            
+            <View style={styles.mapPlaceholder}>
+              <Text style={styles.placeholderText}>[Map view disabled in dev]</Text>
+            </View>
+
+            <View style={styles.mapSection}>
+              <Text style={styles.mapSectionTitle}>Supply Clusters</Text>
+              {clusters.map((cluster) => (
+                <View key={cluster.id} style={styles.clusterCard}>
+                  <Text style={styles.clusterCardTitle}>{cluster.name}</Text>
+                  <Text style={styles.clusterCardText}>Farms: {cluster.farmCount} · Radius: {cluster.radiusKm} km</Text>
+                  <Text style={styles.clusterCardText}>Volume: {cluster.totalVolumeKg.toLocaleString()} kg · Score: {cluster.viabilityScore}</Text>
+                  <Text style={styles.clusterCardMeta}>{cluster.location}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.mapSection}>
+              <Text style={styles.mapSectionTitle}>Nearby Locations</Text>
+              {mapLocations.map((loc) => (
+                <View key={loc.id} style={styles.cardMini}>
+                  <Text style={styles.cardMiniTitle}>{loc.name}</Text>
+                  <Text style={styles.cardMiniText}>{loc.crop} • {loc.volumeKg}kg • {loc.distanceKm}km</Text>
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 }
@@ -593,5 +655,113 @@ const styles = StyleSheet.create({
   },
   refreshBtn: {
     minWidth: 140,
+  },
+  viewToggleContainer: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  toggleBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: Colors.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+  },
+  toggleBtnActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  toggleBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.textDark,
+  },
+  toggleBtnTextActive: {
+    color: '#fff',
+  },
+  mapContainer: {
+    flex: 1,
+  },
+  mapContent: {
+    padding: 18,
+    paddingBottom: 28,
+  },
+  mapTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginBottom: 10,
+  },
+  mapNote: {
+    color: Colors.textLight,
+    marginBottom: 14,
+  },
+  mapPlaceholder: {
+    width: '100%',
+    height: 200,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: '#f2f2f2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 18,
+  },
+  placeholderText: {
+    color: Colors.muted,
+    fontSize: 14,
+  },
+  mapSection: {
+    marginBottom: 16,
+  },
+  mapSectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginBottom: 8,
+  },
+  clusterCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 12,
+    marginBottom: 8,
+  },
+  clusterCardTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.textDark,
+    marginBottom: 4,
+  },
+  clusterCardText: {
+    color: Colors.textDark,
+    fontSize: 13,
+    marginBottom: 2,
+  },
+  clusterCardMeta: {
+    color: Colors.textLight,
+    fontSize: 12,
+  },
+  cardMini: {
+    backgroundColor: Colors.card,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 10,
+    marginBottom: 8,
+  },
+  cardMiniTitle: {
+    color: Colors.primary,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  cardMiniText: {
+    color: Colors.textDark,
+    fontSize: 13,
   },
 });

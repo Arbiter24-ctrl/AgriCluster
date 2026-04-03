@@ -4,7 +4,7 @@ import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function UnifiedAddScreen() {
   const { user } = useAuth();
@@ -101,6 +101,9 @@ export default function UnifiedAddScreen() {
     return (
       <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
+          <Pressable onPress={() => router.push('/add?mode=menu')} style={styles.backBtn}>
+            <Text style={styles.backBtnText}>← Back</Text>
+          </Pressable>
           <Text style={styles.title}>Add Produce</Text>
           <Text style={styles.subtitle}>List your fresh produce for buyers</Text>
         </View>
@@ -121,6 +124,9 @@ export default function UnifiedAddScreen() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
+        <Pressable onPress={() => router.push('/add?mode=menu')} style={styles.backBtn}>
+          <Text style={styles.backBtnText}>← Back</Text>
+        </Pressable>
         <Text style={styles.title}>Post Requirement</Text>
         <Text style={styles.subtitle}>Tell farmers what you need</Text>
       </View>
@@ -142,6 +148,8 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: Colors.background },
   content: { padding: 18, paddingBottom: 28 },
   header: { marginBottom: 20 },
+  backBtn: { marginBottom: 12, paddingVertical: 4, paddingHorizontal: 0 },
+  backBtnText: { fontSize: 16, fontWeight: '600', color: Colors.primary },
   title: { fontSize: 24, fontWeight: '800', color: Colors.primary, marginBottom: 6 },
   subtitle: { color: Colors.textLight, fontSize: 14 },
   menuContainer: { marginTop: 20 },

@@ -1,4 +1,4 @@
-import { UserProfile, MatchItem, ProduceItem, RequirementItem } from '../types/models';
+import { MatchItem, ProduceItem, RequirementItem, UserProfile } from '../types/models';
 
 export const farmers: UserProfile[] = [
   {

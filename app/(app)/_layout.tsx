@@ -23,10 +23,6 @@ export default function UnifiedLayout() {
       <Tabs.Screen name="matches" options={{ title: 'Matches', tabBarIcon: ({ color }) => <IconSymbol size={24} name="heart.fill" color={color} /> }} />
       <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: ({ color }) => <IconSymbol size={24} name="bubble.left.and.bubble.right.fill" color={color} /> }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: ({ color }) => <IconSymbol size={24} name="person.fill" color={color} /> }} />
-      <Tabs.Screen name="edit-profile" options={{ tabBarButton: () => null }} />
-      <Tabs.Screen name="map" options={{ tabBarButton: () => null }} />
-      <Tabs.Screen name="notifications" options={{ tabBarButton: () => null }} />
-      <Tabs.Screen name="chat/[threadId]" options={{ tabBarButton: () => null }} />
     </Tabs>
   );
 }
