@@ -16,7 +16,7 @@ export default function UnifiedChats() {
     (async () => {
       setLoading(true);
       try {
-        const data = await fetchChatThreads('buyer');
+        const data = await fetchChatThreads();
         setThreads(data);
       } catch {
         setError('Unable to load chat threads');

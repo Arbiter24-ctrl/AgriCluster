@@ -15,7 +15,7 @@ export default function UnifiedNotifications() {
     (async () => {
       setLoading(true);
       try {
-        const data = await fetchNotifications('buyer');
+        const data = await fetchNotifications();
         setNotifications(data);
       } catch {
         setError('Unable to load notifications');

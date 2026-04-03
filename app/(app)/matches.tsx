@@ -54,7 +54,7 @@ export default function UnifiedMatches() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchMatches('buyer');
+      const data = await fetchMatches();
       setMatches(data);
       setCurrentIndex(0);
     } catch {
@@ -261,12 +261,12 @@ function PremiumCard({ match, isNext }: { match: MatchItem; isNext?: boolean }) 
             </Text>
           </View>
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>⭐ {match.rating || 4.8}</Text>
+            <Text style={styles.badgeText}>⭐ {match.similarityScore || 85}%</Text>
           </View>
         </View>
 
         {/* Description */}
-        <Text style={styles.cardDescription}>{match.description || 'Fresh, quality produce available'}</Text>
+        <Text style={styles.cardDescription}>{match.businessType ? `${match.businessType} - ${match.crop}` : 'Quality produce available'}</Text>
 
         {/* Stats */}
         <View style={styles.statsGrid}>
@@ -283,8 +283,8 @@ function PremiumCard({ match, isNext }: { match: MatchItem; isNext?: boolean }) 
 
         {/* Tags */}
         <View style={styles.tagsContainer}>
-          {match.quality && <View style={styles.tag}><Text style={styles.tagText}>{match.quality}</Text></View>}
-          {match.crop && <View style={styles.tag}><Text style={styles.tagText}>{match.crop}</Text></View>}
+          {match.crop && <View style={styles.tag}><Text style={styles.tagText}>🌾 {match.crop}</Text></View>}
+          <View style={styles.tag}><Text style={styles.tagText}>📍 {match.location}</Text></View>
           <View style={styles.tag}><Text style={styles.tagText}>🚚 Delivery Available</Text></View>
         </View>
       </View>

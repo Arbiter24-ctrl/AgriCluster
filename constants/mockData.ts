@@ -1,49 +1,43 @@
-import { BuyerProfile, FarmerProfile, MatchItem, ProduceItem, RequirementItem } from '../types/models';
+import { UserProfile, MatchItem, ProduceItem, RequirementItem } from '../types/models';
 
-export const farmers: FarmerProfile[] = [
+export const farmers: UserProfile[] = [
   {
     id: 'farm01',
     name: 'Ivy Green Farms',
     email: 'ivy@greenfarms.com',
-    role: 'farmer',
     location: 'Nairobi',
     phone: '+254712345678',
     farmName: 'Ivy Green',
-    businessType: 'Organic Farm',
     password: 'password123',
   },
   {
     id: 'farm02',
     name: 'Sunset Harvest',
     email: 'sunset@harvest.co',
-    role: 'farmer',
     location: 'Kisumu',
     phone: '+254722456789',
     farmName: 'Sunset Harvest',
-    businessType: 'Mixed Crops',
     password: 'password123',
   },
 ];
 
-export const buyers: BuyerProfile[] = [
+export const buyers: UserProfile[] = [
   {
     id: 'buyer01',
     name: 'AgriCo Wholesale',
     email: 'contact@agricowholesale.com',
-    role: 'buyer',
     location: 'Mombasa',
     phone: '+254701234567',
-    businessType: 'Commodity Trader',
+    businessName: 'AgriCo Wholesale',
     password: 'password123',
   },
   {
     id: 'buyer02',
     name: 'FreshMart Supermarket',
     email: 'procurement@freshmart.co',
-    role: 'buyer',
     location: 'Nakuru',
     phone: '+254711987654',
-    businessType: 'Retail Chains',
+    businessName: 'FreshMart Supermarket',
     password: 'password123',
   },
 ];

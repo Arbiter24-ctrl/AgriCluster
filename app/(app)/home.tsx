@@ -9,8 +9,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native
 
 export default function UnifiedHome() {
   const { user } = useAuth();
-  const [farmerStats, setFarmerStats] = useState<StatisticCard[]>([]);
-  const [buyerStats, setBuyerStats] = useState<StatisticCard[]>([]);
+  const [stats, setStats] = useState<StatisticCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,10 +17,8 @@ export default function UnifiedHome() {
     setLoading(true);
     setError(null);
     try {
-      const farmer = await fetchDashboardStats('farmer');
-      const buyer = await fetchDashboardStats('buyer');
-      setFarmerStats(farmer);
-      setBuyerStats(buyer);
+      const data = await fetchDashboardStats();
+      setStats(data);
     } catch {
       setError('Failed to load dashboard stats');
     } finally {
@@ -84,22 +81,9 @@ export default function UnifiedHome() {
       ) : (
         <>
           <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>🌾 Your Farm Activity</Text>
+            <Text style={styles.sectionTitle}>📊 Your Activity Overview</Text>
             <View style={styles.grid}>
-              {farmerStats.map((item) => (
-                <Card key={item.title} style={styles.cardItem}>
-                  <Text style={styles.statTitle}>{item.title}</Text>
-                  <Text style={styles.statValue}>{item.value}</Text>
-                  <Text style={styles.statSubtitle}>{item.subtitle}</Text>
-                </Card>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>🏪 Your Buying Activity</Text>
-            <View style={styles.grid}>
-              {buyerStats.map((item) => (
+              {stats.map((item) => (
                 <Card key={item.title} style={styles.cardItem}>
                   <Text style={styles.statTitle}>{item.title}</Text>
                   <Text style={styles.statValue}>{item.value}</Text>

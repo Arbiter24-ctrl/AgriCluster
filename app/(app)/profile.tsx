@@ -13,7 +13,7 @@ export default function UnifiedProfile() {
 
   useEffect(() => {
     (async () => {
-      const data = await fetchDashboardStats('farmer');
+      const data = await fetchDashboardStats();
       setStats(data);
     })();
   }, [user]);

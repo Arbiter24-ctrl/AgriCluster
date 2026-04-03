@@ -14,11 +14,11 @@ export default function UnifiedMap() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchMapMarkers('buyer')
+    fetchMapMarkers()
       .then((data) => setLocations(data))
       .catch(() => setError('Failed to load locations'));
 
-    fetchClusters('buyer')
+    fetchClusters()
       .then((data) => setClusters(data))
       .catch(() => setError('Failed to load cluster data'));
   }, [user]);

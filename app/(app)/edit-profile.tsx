@@ -36,7 +36,6 @@ export default function EditProfile() {
 
     setLoading(true);
     try {
-      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
       Alert.alert('Success', 'Profile updated successfully!');
       router.back();
@@ -49,7 +48,6 @@ export default function EditProfile() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.backButton}>
           <Text style={styles.backText}>← Back</Text>
@@ -58,7 +56,6 @@ export default function EditProfile() {
         <View style={{ width: 60 }} />
       </View>
 
-      {/* Profile Photo Section */}
       <View style={styles.photoSection}>
         <View style={styles.photoContainer}>
           <Text style={styles.photoPlaceholder}>{name?.charAt(0).toUpperCase() || 'U'}</Text>
@@ -68,7 +65,6 @@ export default function EditProfile() {
         </Pressable>
       </View>
 
-      {/* Form Section */}
       <View style={styles.formSection}>
         <Text style={styles.sectionTitle}>Personal Information</Text>
 
@@ -106,7 +102,6 @@ export default function EditProfile() {
           style={styles.input}
         />
 
-        {/* Operations Section */}
         <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Your Operations</Text>
 
         <Input
@@ -126,7 +121,6 @@ export default function EditProfile() {
         />
       </View>
 
-      {/* Action Buttons */}
       <View style={styles.actionSection}>
         <Button
           title="Save Changes"

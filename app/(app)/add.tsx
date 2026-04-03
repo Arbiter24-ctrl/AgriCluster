@@ -2,12 +2,13 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function UnifiedAddScreen() {
   const { user } = useAuth();
+  const router = useRouter();
   const params = useLocalSearchParams();
   const mode = (params.mode as string) || 'menu'; // 'menu', 'produce', or 'requirement'
 
@@ -80,14 +81,14 @@ export default function UnifiedAddScreen() {
         <View style={styles.menuContainer}>
           <Button
             title="📝 Post a Requirement"
-            onPress={() => {}} // Navigation happens via Link
+            onPress={() => router.push('/add?mode=requirement')}
             style={styles.menuBtn}
           />
           <Text style={styles.menuBtnText}>Tell farmers what you need</Text>
 
           <Button
             title="➕ Add Produce"
-            onPress={() => {}} // Navigation happens via Link
+            onPress={() => router.push('/add?mode=produce')}
             style={styles.menuBtn}
           />
           <Text style={styles.menuBtnText}>List your produce for buyers</Text>
