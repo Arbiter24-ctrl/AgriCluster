@@ -3,6 +3,7 @@ import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import { fetchDashboardStats } from '@/services/api';
 import { StatisticCard } from '@/types/models';
+import { Link } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -61,22 +62,22 @@ export default function FarmerHome() {
       <View style={styles.quickActions}>
         <Text style={styles.sectionTitle}>Quick Actions</Text>
         <View style={styles.actionGrid}>
-          <View style={styles.actionCard}>
+          <Link href="/(farmer)/add-produce" style={styles.actionCard}>
             <Text style={styles.actionIcon}>➕</Text>
             <Text style={styles.actionText}>Add Produce</Text>
-          </View>
-          <View style={styles.actionCard}>
+          </Link>
+          <Link href="/(farmer)/matches" style={styles.actionCard}>
             <Text style={styles.actionIcon}>💬</Text>
-            <Text style={styles.actionText}>View Matches</Text>
-          </View>
-          <View style={styles.actionCard}>
+            <Text style={styles.actionText}>Swipe Matches</Text>
+          </Link>
+          <Link href="/(farmer)/map" style={styles.actionCard}>
             <Text style={styles.actionIcon}>📍</Text>
-            <Text style={styles.actionText}>Find Buyers</Text>
-          </View>
-          <View style={styles.actionCard}>
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>Analytics</Text>
-          </View>
+            <Text style={styles.actionText}>Buyer Map</Text>
+          </Link>
+          <Link href="/(farmer)/chats" style={styles.actionCard}>
+            <Text style={styles.actionIcon}>💬</Text>
+            <Text style={styles.actionText}>Chats</Text>
+          </Link>
         </View>
       </View>
 

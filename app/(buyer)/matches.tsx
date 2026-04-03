@@ -1,10 +1,12 @@
 import { MatchCard } from '@/components/match/MatchCard';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { Colors } from '@/constants/colors';
-import { fetchMatches } from '@/services/api';
+import { fetchMatches, fetchSemanticMatches } from '@/services/api';
 import { MatchItem } from '@/types/models';
+import { Link } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Dimensions, PanResponder, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
@@ -13,6 +15,7 @@ export default function BuyerMatches() {
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [lastAction, setLastAction] = useState<'like' | 'pass' | null>(null);
 
@@ -51,11 +54,11 @@ export default function BuyerMatches() {
     loadMatches();
   }, []);
 
-  const loadMatches = async () => {
+  const loadMatches = async (query = '') => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchMatches('buyer');
+      const data = query ? await fetchSemanticMatches('buyer', query) : await fetchMatches('buyer');
       setMatches(data);
       setCurrentIndex(0);
     } catch {
@@ -126,7 +129,7 @@ export default function BuyerMatches() {
         <Text style={styles.errorEmoji}>⚠️</Text>
         <Text style={styles.errorTitle}>Oops! Something went wrong</Text>
         <Text style={styles.errorText}>{error}</Text>
-        <Button title="Try Again" onPress={loadMatches} style={styles.retryButton} />
+        <Button title="Try Again" onPress={() => loadMatches(searchQuery)} style={styles.retryButton} />
       </View>
     );
   }
@@ -137,11 +140,11 @@ export default function BuyerMatches() {
         <Text style={styles.emptyEmoji}>🎉</Text>
         <Text style={styles.emptyTitle}>All caught up!</Text>
         <Text style={styles.emptyText}>You&apos;ve reviewed all available farm matches.{'\n'}Check back later for new opportunities.</Text>
-        <Button title="Refresh Matches" onPress={loadMatches} style={styles.refreshButton} />
+        <Button title="Refresh Matches" onPress={() => loadMatches(searchQuery)} style={styles.refreshButton} />
         {lastAction && currentIndex > 0 && (
-          <TouchableOpacity onPress={undoLastAction} style={styles.undoButton}>
+          <Pressable onPress={undoLastAction} style={({ pressed }) => [styles.undoButton, pressed && styles.undoPressed]}>
             <Text style={styles.undoText}>↶ Undo Last Action</Text>
-          </TouchableOpacity>
+          </Pressable>
         )}
       </View>
     );
@@ -160,10 +163,26 @@ export default function BuyerMatches() {
           </View>
         </View>
         {lastAction && (
-          <TouchableOpacity onPress={undoLastAction} style={styles.undoHeaderButton}>
+          <Pressable onPress={undoLastAction} style={({ pressed }) => [styles.undoHeaderButton, pressed && styles.undoPressed]}>
             <Text style={styles.undoHeaderText}>↶ Undo</Text>
-          </TouchableOpacity>
+          </Pressable>
         )}
+      </View>
+
+      <View style={styles.searchContainer}>
+        <Input
+          label="Semantic search"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search by crop or quality"
+          onSubmitEditing={() => loadMatches(searchQuery)}
+          returnKeyType="search"
+        />
+        <Button
+          title="Re-rank matches"
+          onPress={() => loadMatches(searchQuery)}
+          style={styles.searchButton}
+        />
       </View>
 
       <View style={styles.instruction}>
@@ -206,21 +225,29 @@ export default function BuyerMatches() {
       </View>
 
       <View style={styles.actions}>
-        <TouchableOpacity
-          style={[styles.actionButton, styles.passButton]}
+        <Pressable
+          style={({ pressed }) => [styles.actionButton, styles.passButton, pressed && styles.actionButtonPressed]}
           onPress={() => swipeCard('left')}
-          activeOpacity={0.8}>
+          android_ripple={{ color: 'rgba(255,255,255,0.2)', borderless: true }}
+          hitSlop={8}>
           <Text style={styles.passButtonIcon}>❌</Text>
           <Text style={styles.actionButtonText}>Pass</Text>
-        </TouchableOpacity>
+        </Pressable>
 
-        <TouchableOpacity
-          style={[styles.actionButton, styles.likeButton]}
+        <Pressable
+          style={({ pressed }) => [styles.actionButton, styles.likeButton, pressed && styles.actionButtonPressed]}
           onPress={() => swipeCard('right')}
-          activeOpacity={0.8}>
+          android_ripple={{ color: 'rgba(255,255,255,0.2)', borderless: true }}
+          hitSlop={8}>
           <Text style={styles.likeButtonIcon}>💚</Text>
           <Text style={styles.actionButtonText}>Connect</Text>
-        </TouchableOpacity>
+        </Pressable>
+      </View>
+
+      <View style={styles.secondaryActions}>
+        <Link href="/(buyer)/chats" style={styles.secondaryButton}>
+          <Text style={styles.secondaryButtonText}>💬 Open chats</Text>
+        </Link>
       </View>
     </View>
   );
@@ -289,6 +316,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.textLight,
     fontWeight: '500',
+  },
+  searchContainer: {
+    marginHorizontal: 20,
+    marginBottom: 12,
+  },
+  searchButton: {
+    marginTop: 8,
   },
   cardContainer: {
     flex: 1,
@@ -366,6 +400,10 @@ const styles = StyleSheet.create({
     elevation: 8,
     borderWidth: 2,
     borderColor: '#ffffffcc',
+  },
+  actionButtonPressed: {
+    transform: [{ scale: 0.95 }],
+    opacity: 0.88,
   },
   passButton: {
     backgroundColor: Colors.danger,
@@ -479,9 +517,26 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.secondary,
     borderRadius: 20,
   },
+  undoPressed: {
+    opacity: 0.72,
+  },
   undoText: {
     color: Colors.primary,
     fontSize: 14,
     fontWeight: '600',
+  },
+  secondaryActions: {
+    alignItems: 'center',
+    paddingBottom: 20,
+  },
+  secondaryButton: {
+    borderRadius: 40,
+    backgroundColor: Colors.secondary,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  secondaryButtonText: {
+    color: Colors.primary,
+    fontWeight: '700',
   },
 });

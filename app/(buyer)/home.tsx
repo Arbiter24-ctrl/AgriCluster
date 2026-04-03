@@ -3,6 +3,7 @@ import { Colors } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import { fetchDashboardStats } from '@/services/api';
 import { StatisticCard } from '@/types/models';
+import { Link } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -45,22 +46,22 @@ export default function BuyerHome() {
       <View style={styles.quickActions}>
         <Text style={styles.sectionTitle}>Quick Actions</Text>
         <View style={styles.actionGrid}>
-          <View style={styles.actionCard}>
+          <Link href="/(buyer)/post-requirement" style={styles.actionCard}>
             <Text style={styles.actionIcon}>📝</Text>
             <Text style={styles.actionText}>Post Requirement</Text>
-          </View>
-          <View style={styles.actionCard}>
+          </Link>
+          <Link href="/(buyer)/matches" style={styles.actionCard}>
             <Text style={styles.actionIcon}>💬</Text>
-            <Text style={styles.actionText}>View Matches</Text>
-          </View>
-          <View style={styles.actionCard}>
-            <Text style={styles.actionIcon}>🔍</Text>
-            <Text style={styles.actionText}>Browse Farms</Text>
-          </View>
-          <View style={styles.actionCard}>
-            <Text style={styles.actionIcon}>📈</Text>
-            <Text style={styles.actionText}>Market Trends</Text>
-          </View>
+            <Text style={styles.actionText}>Swipe Matches</Text>
+          </Link>
+          <Link href="/(buyer)/map" style={styles.actionCard}>
+            <Text style={styles.actionIcon}>📍</Text>
+            <Text style={styles.actionText}>Farm Map</Text>
+          </Link>
+          <Link href="/(buyer)/chats" style={styles.actionCard}>
+            <Text style={styles.actionIcon}>💬</Text>
+            <Text style={styles.actionText}>Chats</Text>
+          </Link>
         </View>
       </View>
 

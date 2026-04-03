@@ -1,33 +1,58 @@
 import { Colors } from '@/constants/colors';
-import { fetchMapMarkers } from '@/services/api';
-import { MatchItem } from '@/types/models';
+import { fetchClusters, fetchMapMarkers } from '@/services/api';
+import { ClusterInfo, MatchItem } from '@/types/models';
 import React, { useEffect, useState } from 'react';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 
 export default function FarmerMap() {
   const [markers, setMarkers] = useState<MatchItem[]>([]);
+  const [clusters, setClusters] = useState<ClusterInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchMapMarkers('farmer')
       .then((data) => setMarkers(data))
       .catch(() => setError('Unable to load map markers'));
+
+    fetchClusters('farmer')
+      .then((data) => setClusters(data))
+      .catch(() => setError('Unable to load cluster data'));
   }, []);
 
   return (
-    <View style={styles.page}>
-      <Text style={styles.title}>Nearby Buyers</Text>
-      <Text style={styles.note}>Map integration is disabled in Expo Go environment. Install `react-native-maps` with expo install for full map view.</Text>
+    <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <Text style={styles.title}>Buyer & Cluster Map</Text>
+      <Text style={styles.note}>Map integration is disabled in Expo Go environment. Install `react-native-maps` for full interactive map with DBSCAN clusters.</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
+
       <View style={styles.placeholder}>
-        <Text style={styles.placeholderText}>[Map view disabled]</Text>
+        <Text style={styles.placeholderText}>[Map view disabled in this dev environment]</Text>
       </View>
-      <View style={styles.cluster}> 
-        <Text style={styles.clusterText}>{markers.length} buyers nearby</Text>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Cluster viability (top results)</Text>
+        {clusters.map((cluster) => (
+          <View key={cluster.id} style={styles.clusterCard}>
+            <Text style={styles.clusterCardTitle}>{cluster.name}</Text>
+            <Text style={styles.clusterCardText}>Farms: {cluster.farmCount} · Radius: {cluster.radiusKm} km</Text>
+            <Text style={styles.clusterCardText}>Volume: {cluster.totalVolumeKg.toLocaleString()} kg · Score: {cluster.viabilityScore}</Text>
+            <Text style={styles.clusterCardMeta}>{cluster.location}</Text>
+          </View>
+        ))}
       </View>
-    </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Nearby buyer candidates</Text>
+        {markers.map((loc) => (
+          <View key={loc.id} style={styles.cardMini}>
+            <Text style={styles.cardMiniTitle}>{loc.name}</Text>
+            <Text style={styles.cardMiniText}>{loc.crop} • {loc.volumeKg}kg • {loc.distanceKm}km</Text>
+          </View>
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -36,39 +61,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  content: {
+    padding: 18,
+    paddingBottom: 28,
+  },
   title: {
-    padding: 16,
     fontSize: 22,
-    color: Colors.primary,
     fontWeight: '700',
-  },
-  map: {
-    width,
-    height: height - 110,
-  },
-  error: {
-    color: Colors.danger,
-    marginHorizontal: 16,
-    marginBottom: 8,
-  },
-  cluster: {
-    position: 'absolute',
-    bottom: 20,
-    left: 24,
-    right: 24,
-    borderRadius: 12,
-    backgroundColor: '#ffffffcc',
-    padding: 10,
-    alignItems: 'center',
-  },
-  clusterText: {
-    color: Colors.textDark,
-    fontWeight: '600',
+    color: Colors.primary,
+    marginBottom: 10,
   },
   note: {
     color: Colors.textLight,
-    marginHorizontal: 16,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   placeholder: {
     width: width - 36,
@@ -79,11 +84,63 @@ const styles = StyleSheet.create({
     backgroundColor: '#f2f2f2',
     justifyContent: 'center',
     alignItems: 'center',
-    marginHorizontal: 18,
-    marginTop: 12,
+    marginBottom: 18,
   },
   placeholderText: {
     color: Colors.muted,
     fontSize: 14,
+  },
+  section: {
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginBottom: 8,
+  },
+  clusterCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 12,
+    marginBottom: 8,
+  },
+  clusterCardTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.textDark,
+    marginBottom: 4,
+  },
+  clusterCardText: {
+    color: Colors.textDark,
+    fontSize: 13,
+    marginBottom: 2,
+  },
+  clusterCardMeta: {
+    color: Colors.textLight,
+    fontSize: 12,
+  },
+  cardMini: {
+    backgroundColor: Colors.card,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 10,
+    marginBottom: 8,
+  },
+  cardMiniTitle: {
+    color: Colors.primary,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  cardMiniText: {
+    color: Colors.textDark,
+    fontSize: 13,
+  },
+  error: {
+    color: Colors.danger,
+    marginBottom: 8,
   },
 });

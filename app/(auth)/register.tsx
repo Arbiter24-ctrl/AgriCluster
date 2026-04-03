@@ -10,13 +10,11 @@ export default function RegisterScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'farmer' | 'buyer' | null>(null);
   const { register, loading, error } = useAuth();
   const router = useRouter();
 
   const handleSignup = () => {
-    if (!role) return;
-    register(name.trim(), email.trim(), password, role);
+    register(name.trim(), email.trim(), password);
   };
 
   return (
@@ -54,30 +52,13 @@ export default function RegisterScreen() {
             placeholder="Create a strong password"
           />
 
-          <Text style={styles.sectionTitle}>Account Type</Text>
-          <Text style={styles.roleDescription}>Select your role in the agricultural community</Text>
-          <View style={styles.roleButtons}>
-            <Button
-              title="🌾 Farmer"
-              onPress={() => setRole('farmer')}
-              variant={role === 'farmer' ? 'primary' : 'secondary'}
-              style={styles.roleBtn}
-            />
-            <Button
-              title="🏪 Buyer"
-              onPress={() => setRole('buyer')}
-              variant={role === 'buyer' ? 'primary' : 'secondary'}
-              style={styles.roleBtn}
-            />
-          </View>
-
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           <Button
             title="Create Account"
             onPress={handleSignup}
             loading={loading}
-            disabled={!role || !name || !email || !password}
+            disabled={!name || !email || !password}
             style={styles.submitBtn}
           />
 
