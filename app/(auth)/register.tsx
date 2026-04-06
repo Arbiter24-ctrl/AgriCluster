@@ -1,15 +1,25 @@
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Colors } from '@/constants/colors';
-import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Colors } from "@/constants/colors";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 export default function RegisterScreen() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [location, setLocation] = useState("");
+  const [address, setAddress] = useState("");
   const { register, loading, error } = useAuth();
   const router = useRouter();
 
@@ -18,12 +28,20 @@ export default function RegisterScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.select({ ios: 'padding', android: undefined })} style={styles.page}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView
+      behavior={Platform.select({ ios: "padding", android: undefined })}
+      style={styles.page}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <Text style={styles.logo}>🌾</Text>
           <Text style={styles.title}>Join AgriMatch</Text>
-          <Text style={styles.subtitle}>Create your account to get started</Text>
+          <Text style={styles.subtitle}>
+            Create your account to get started
+          </Text>
         </View>
 
         <View style={styles.form}>
@@ -33,6 +51,25 @@ export default function RegisterScreen() {
             value={name}
             onChangeText={setName}
             placeholder="Enter your full name"
+          />
+          <Input
+            label="Phone Number"
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="Enter your phone number"
+          />
+          <Input
+            label="Location (City)"
+            value={location}
+            onChangeText={setLocation}
+            placeholder="Enter your city"
+          />
+          <Input
+            label="Address"
+            value={address}
+            onChangeText={setAddress}
+            placeholder="Enter your full address"
           />
 
           <Text style={styles.sectionTitle}>Account Details</Text>
@@ -58,13 +95,16 @@ export default function RegisterScreen() {
             title="Create Account"
             onPress={handleSignup}
             loading={loading}
-            disabled={!name || !email || !password}
+            disabled={!name || !email || !password || !phone || !location}
             style={styles.submitBtn}
           />
 
           <View style={styles.login}>
             <Text style={styles.linkText}>Already have an account? </Text>
-            <Text style={styles.link} onPress={() => router.push('/(auth)/login')}>
+            <Text
+              style={styles.link}
+              onPress={() => router.push("/(auth)/login")}
+            >
               Sign In
             </Text>
           </View>
@@ -85,7 +125,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 30,
   },
   logo: {
@@ -94,15 +134,15 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '800',
+    fontWeight: "800",
     color: Colors.primary,
     marginBottom: 8,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 16,
     color: Colors.textLight,
-    textAlign: 'center',
+    textAlign: "center",
   },
   form: {
     backgroundColor: Colors.card,
@@ -116,40 +156,24 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     color: Colors.primary,
     marginTop: 20,
     marginBottom: 12,
   },
-  roleDescription: {
-    fontSize: 14,
-    color: Colors.textLight,
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  roleButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  roleBtn: {
-    flex: 1,
-    marginHorizontal: 5,
-    paddingVertical: 12,
-  },
   error: {
     color: Colors.danger,
     marginBottom: 16,
-    textAlign: 'center',
+    textAlign: "center",
   },
   submitBtn: {
     marginTop: 10,
     marginBottom: 20,
   },
   login: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
   },
   linkText: {
     color: Colors.textLight,
@@ -157,7 +181,7 @@ const styles = StyleSheet.create({
   },
   link: {
     color: Colors.primary,
-    fontWeight: '600',
+    fontWeight: "600",
     fontSize: 16,
   },
 });
