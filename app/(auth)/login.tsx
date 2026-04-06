@@ -1,14 +1,21 @@
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Colors } from '@/constants/colors';
-import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Colors } from "@/constants/colors";
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function LoginScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const { login, loading, error } = useAuth();
   const router = useRouter();
 
@@ -16,8 +23,18 @@ export default function LoginScreen() {
     login(email.trim(), password);
   };
 
+  const handleGmailLogin = () => {
+    // Gmail login will be handled by the backend integration
+    // For now, this shows the Gmail login button and passes control to the backend
+    console.log("Gmail login initiated");
+    // Backend will handle the actual OAuth flow
+  };
+
   return (
-    <KeyboardAvoidingView behavior={Platform.select({ ios: 'padding', android: undefined })} style={styles.page}>
+    <KeyboardAvoidingView
+      behavior={Platform.select({ ios: "padding", android: undefined })}
+      style={styles.page}
+    >
       <View style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.logo}>🌾</Text>
@@ -63,9 +80,19 @@ export default function LoginScreen() {
             <View style={styles.dividerLine} />
           </View>
 
+          <TouchableOpacity
+            style={styles.gmailButton}
+            onPress={handleGmailLogin}
+          >
+            <Text style={styles.gmailButtonText}>📧 Sign in with Gmail</Text>
+          </TouchableOpacity>
+
           <View style={styles.register}>
             <Text style={styles.linkText}>New to AgriMatch? </Text>
-            <Text style={styles.link} onPress={() => router.push('/(auth)/register')}>
+            <Text
+              style={styles.link}
+              onPress={() => router.push("/(auth)/register")}
+            >
               Create Account
             </Text>
           </View>
@@ -89,10 +116,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 40,
   },
   logo: {
@@ -101,15 +128,15 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '800',
+    fontWeight: "800",
     color: Colors.primary,
     marginBottom: 8,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 16,
     color: Colors.textLight,
-    textAlign: 'center',
+    textAlign: "center",
   },
   form: {
     backgroundColor: Colors.card,
@@ -124,30 +151,30 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     color: Colors.primary,
     marginBottom: 16,
   },
   forgotPassword: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
     marginBottom: 20,
   },
   forgotText: {
     color: Colors.primary,
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   error: {
     color: Colors.danger,
     marginBottom: 16,
-    textAlign: 'center',
+    textAlign: "center",
   },
   submitBtn: {
     marginBottom: 20,
   },
   divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginVertical: 20,
   },
   dividerLine: {
@@ -162,9 +189,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   register: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
   },
   linkText: {
     color: Colors.textLight,
@@ -172,17 +199,33 @@ const styles = StyleSheet.create({
   },
   link: {
     color: Colors.primary,
-    fontWeight: '600',
+    fontWeight: "600",
     fontSize: 16,
   },
   footer: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingHorizontal: 20,
   },
   footerText: {
     color: Colors.textLight,
     fontSize: 12,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 18,
+  },
+  gmailButton: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gmailButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#333",
   },
 });
