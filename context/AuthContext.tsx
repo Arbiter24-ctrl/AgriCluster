@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
-import React, { createContext, ReactNode, useContext, useState } from 'react';
-import { login as apiLogin } from '../services/api';
-import { UserProfile } from '../types/models';
+import { useRouter } from "expo-router";
+import React, { createContext, ReactNode, useContext, useState } from "react";
+import { login as apiLogin } from "../services/api";
+import { UserProfile } from "../types/models";
 
 export interface PostedProduce {
   id: string;
@@ -47,7 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [postedProduce, setPostedProduce] = useState<PostedProduce[]>([]);
-  const [postedRequirements, setPostedRequirements] = useState<PostedRequirement[]>([]);
+  const [postedRequirements, setPostedRequirements] = useState<
+    PostedRequirement[]
+  >([]);
   const router = useRouter();
 
   const login = async (email: string, password: string) => {
@@ -57,9 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { profile } = await apiLogin(email, password);
       setUser(profile);
-      router.push('/home' as never);
+      router.push("/home" as never);
     } catch (e: any) {
-      setError(e.message || 'Login failed');
+      setError(e.message || "Login failed");
     } finally {
       setLoading(false);
     }
@@ -71,20 +73,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     try {
       if (!name || !email || !password) {
-        throw new Error('Please complete all fields.');
+        throw new Error("Please complete all fields.");
       }
 
       const newUser: UserProfile = {
         id: `user-${Date.now()}`,
         name,
         email,
-        location: 'Nairobi',
+        location: "Tagum City",
       };
 
       setUser(newUser);
-      router.push('/home' as never);
+      router.push("/home" as never);
     } catch (e: any) {
-      setError(e.message || 'Registration failed');
+      setError(e.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -95,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPostedProduce([]);
     setPostedRequirements([]);
     setError(null);
-    router.push('/(auth)' as never);
+    router.push("/(auth)" as never);
   };
 
   const addPostedProduce = (produce: PostedProduce) => {
@@ -129,7 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         addPostedRequirement,
         removePostedProduce,
         removePostedRequirement,
-      }}>
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -138,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 }
