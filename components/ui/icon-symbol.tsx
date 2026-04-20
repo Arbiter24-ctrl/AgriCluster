@@ -26,6 +26,7 @@ const MAPPING = {
   "map.fill": "map",
   "person.fill": "person",
   "bubble.left.and.bubble.right.fill": "chat",
+  sparkles: "auto-awesome",
 } as IconMapping;
 
 /**

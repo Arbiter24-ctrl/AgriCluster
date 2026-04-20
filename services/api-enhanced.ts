@@ -1,16 +1,32 @@
 // Enhanced API Service - Ready for Backend Integration
 // This service handles communication with the AgriCluster backend
 
-import { buyers, farmers, matchItems, produceItems, requirementItems } from '../constants/mockData';
-import { ChatThread, ClusterInfo, MatchItem, NotificationItem, ProduceItem, RequirementItem, StatisticCard, UserProfile } from '../types/models';
+import {
+    buyers,
+    farmers,
+    matchItems,
+    produceItems,
+    requirementItems,
+} from "../constants/mockData";
+import {
+    ChatThread,
+    ClusterInfo,
+    MatchItem,
+    NotificationItem,
+    ProduceItem,
+    RequirementItem,
+    StatisticCard,
+    UserProfile,
+} from "../types/models";
 
 // ============================================================================
 // API Configuration
 // ============================================================================
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
+const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/api";
 const API_TIMEOUT = 30000;
-const USE_MOCK_DATA = process.env.EXPO_PUBLIC_USE_MOCK_DATA !== 'false';
+const USE_MOCK_DATA = process.env.EXPO_PUBLIC_USE_MOCK_DATA !== "false";
 
 // ============================================================================
 // Types
@@ -41,10 +57,10 @@ class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
-    public details?: any
+    public details?: any,
   ) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
   }
 }
 
@@ -71,21 +87,21 @@ export function clearAuthToken() {
 // ============================================================================
 
 async function apiCall<T>(
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  method: "GET" | "POST" | "PUT" | "DELETE",
   endpoint: string,
   data?: any,
-  useAuth: boolean = true
+  useAuth: boolean = true,
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
-  
+
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    "Content-Type": "application/json",
+    Accept: "application/json",
   };
 
   // Add auth token if available
   if (useAuth && authToken) {
-    headers['Authorization'] = `Bearer ${authToken.accessToken}`;
+    headers["Authorization"] = `Bearer ${authToken.accessToken}`;
   }
 
   try {
@@ -105,14 +121,14 @@ async function apiCall<T>(
       const errorData: ApiErrorResponse = await response.json().catch(() => ({
         status: response.status,
         message: response.statusText,
-        code: 'HTTP_ERROR',
+        code: "HTTP_ERROR",
       }));
 
       throw new ApiError(
         response.status,
-        errorData.code || 'HTTP_ERROR',
+        errorData.code || "HTTP_ERROR",
         errorData.message || response.statusText,
-        errorData.details
+        errorData.details,
       );
     }
 
@@ -121,9 +137,9 @@ async function apiCall<T>(
     if (!result.success) {
       throw new ApiError(
         400,
-        'API_ERROR',
-        result.error || result.message || 'Unknown error',
-        result
+        "API_ERROR",
+        result.error || result.message || "Unknown error",
+        result,
       );
     }
 
@@ -134,13 +150,13 @@ async function apiCall<T>(
     }
 
     if (error instanceof Error) {
-      if (error.name === 'AbortError') {
-        throw new ApiError(408, 'TIMEOUT', 'Request timeout');
+      if (error.name === "AbortError") {
+        throw new ApiError(408, "TIMEOUT", "Request timeout");
       }
-      throw new ApiError(500, 'NETWORK_ERROR', error.message);
+      throw new ApiError(500, "NETWORK_ERROR", error.message);
     }
 
-    throw new ApiError(500, 'UNKNOWN_ERROR', 'An unknown error occurred');
+    throw new ApiError(500, "UNKNOWN_ERROR", "An unknown error occurred");
   }
 }
 
@@ -152,7 +168,7 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function useMockOrReal<T>(
   mockFn: () => Promise<T>,
-  realFn: (token: AuthToken | null) => Promise<T>
+  realFn: (token: AuthToken | null) => Promise<T>,
 ): Promise<T> {
   if (USE_MOCK_DATA) {
     return mockFn();
@@ -173,21 +189,33 @@ export async function fetchDashboardStats(): Promise<StatisticCard[]> {
     async () => {
       await delay(600);
       return [
-        { title: 'Total Produce Listed', value: produceItems.length, subtitle: 'Items in inventory' },
-        { title: 'Active Matches', value: 9, subtitle: 'Buy & sell opportunities' },
-        { title: 'Available Connections', value: farmers.length + buyers.length, subtitle: 'Farmers & buyers' },
+        {
+          title: "Total Produce Listed",
+          value: produceItems.length,
+          subtitle: "Items in inventory",
+        },
+        {
+          title: "Active Matches",
+          value: 9,
+          subtitle: "Buy & sell opportunities",
+        },
+        {
+          title: "Available Connections",
+          value: farmers.length + buyers.length,
+          subtitle: "Farmers & buyers",
+        },
       ];
     },
     async (token) => {
-      return apiCall<StatisticCard[]>('GET', '/dashboard/stats');
-    }
+      return apiCall<StatisticCard[]>("GET", "/dashboard/stats");
+    },
   );
 }
 
 /**
  * Get recommended matches for current user
  * Intelligently matches based on user's posted requirements and produce
- * 
+ *
  * Endpoint: GET /matches?limit=50&offset=0
  * Query Params:
  *   - limit: number of results (default 50)
@@ -199,7 +227,7 @@ export async function fetchMatches(
   limit: number = 50,
   offset: number = 0,
   userPostedRequirements?: any[],
-  userPostedProduce?: any[]
+  userPostedProduce?: any[],
 ): Promise<MatchItem[]> {
   return useMockOrReal(
     async () => {
@@ -215,7 +243,7 @@ export async function fetchMatches(
           const requirementMatches = matchItems.filter(
             (item) =>
               item.crop.toLowerCase() === requirement.commodity.toLowerCase() &&
-              item.type === 'farm'
+              item.type === "farm",
           );
           matches = [...matches, ...requirementMatches];
         }
@@ -228,7 +256,7 @@ export async function fetchMatches(
           const produceMatches = matchItems.filter(
             (item) =>
               item.crop.toLowerCase() === produce.cropName.toLowerCase() &&
-              item.type === 'buyer'
+              item.type === "buyer",
           );
           matches = [...matches, ...produceMatches];
         }
@@ -241,15 +269,18 @@ export async function fetchMatches(
 
       // Remove duplicates
       const uniqueMatches = Array.from(
-        new Map(matches.map((item) => [item.id, item])).values()
+        new Map(matches.map((item) => [item.id, item])).values(),
       );
 
       // Apply pagination
       return uniqueMatches.slice(offset, offset + limit);
     },
     async (token) => {
-      return apiCall<MatchItem[]>('GET', `/matches?limit=${limit}&offset=${offset}`);
-    }
+      return apiCall<MatchItem[]>(
+        "GET",
+        `/matches?limit=${limit}&offset=${offset}`,
+      );
+    },
   );
 }
 
@@ -264,33 +295,35 @@ export async function fetchClusters(): Promise<ClusterInfo[]> {
       await delay(600);
       const clusterByArea = [
         {
-          id: 'cluster-1',
-          name: 'Nairobi Supply Cluster',
-          location: 'Nairobi County',
-          farmCount: 7,
-          radiusKm: 12,
-          totalVolumeKg: 38000,
-          centroid: { latitude: -1.2921, longitude: 36.8219 },
+          id: "cluster-1",
+          name: "Tagum City Cluster",
+          location: "Tagum City, Davao del Norte",
+          farmCount: 12,
+          radiusKm: 15,
+          totalVolumeKg: 45000,
+          centroid: { latitude: 7.4522, longitude: 125.6426 },
         },
         {
-          id: 'cluster-2',
-          name: 'Rift Valley Cluster',
-          location: 'Nakuru Region',
-          farmCount: 5,
-          radiusKm: 18,
-          totalVolumeKg: 25000,
-          centroid: { latitude: -0.3031, longitude: 36.0800 },
+          id: "cluster-2",
+          name: "Davao Region Cluster",
+          location: "Davao City Area",
+          farmCount: 8,
+          radiusKm: 25,
+          totalVolumeKg: 52000,
+          centroid: { latitude: 7.0731, longitude: 125.6123 },
         },
       ];
 
       return clusterByArea.map((c) => ({
         ...c,
-        viabilityScore: Number(((c.totalVolumeKg / Math.max(c.radiusKm, 1)) / 250).toFixed(1)),
+        viabilityScore: Number(
+          (c.totalVolumeKg / Math.max(c.radiusKm, 1) / 250).toFixed(1),
+        ),
       }));
     },
     async (token) => {
-      return apiCall<ClusterInfo[]>('GET', '/clusters');
-    }
+      return apiCall<ClusterInfo[]>("GET", "/clusters");
+    },
   );
 }
 
@@ -305,8 +338,8 @@ export async function fetchMapMarkers(): Promise<MatchItem[]> {
       return matchItems;
     },
     async (token) => {
-      return apiCall<MatchItem[]>('GET', '/map/markers');
-    }
+      return apiCall<MatchItem[]>("GET", "/map/markers");
+    },
   );
 }
 
@@ -317,7 +350,10 @@ export async function fetchMapMarkers(): Promise<MatchItem[]> {
  *   - query: search query string
  *   - limit: number of results
  */
-export async function fetchSemanticMatches(query: string, limit: number = 20): Promise<MatchItem[]> {
+export async function fetchSemanticMatches(
+  query: string,
+  limit: number = 20,
+): Promise<MatchItem[]> {
   return useMockOrReal(
     async () => {
       await delay(500);
@@ -325,14 +361,27 @@ export async function fetchSemanticMatches(query: string, limit: number = 20): P
       return all
         .map((item) => ({
           ...item,
-          similarityScore: Math.max(40, Math.min(100, Math.round(100 - Math.abs(query.length - item.crop.length) * 2 + Math.random() * 10))),
+          similarityScore: Math.max(
+            40,
+            Math.min(
+              100,
+              Math.round(
+                100 -
+                  Math.abs(query.length - item.crop.length) * 2 +
+                  Math.random() * 10,
+              ),
+            ),
+          ),
         }))
         .sort((a, b) => b.similarityScore! - a.similarityScore!)
         .slice(0, limit);
     },
     async (token) => {
-      return apiCall<MatchItem[]>('POST', '/matches/semantic', { query, limit });
-    }
+      return apiCall<MatchItem[]>("POST", "/matches/semantic", {
+        query,
+        limit,
+      });
+    },
   );
 }
 
@@ -347,7 +396,9 @@ export async function fetchSemanticMatches(query: string, limit: number = 20): P
  *   - price: number
  *   - image: string (base64 or URL)
  */
-export async function submitProduce(produce: Omit<ProduceItem, 'id'>): Promise<ProduceItem> {
+export async function submitProduce(
+  produce: Omit<ProduceItem, "id">,
+): Promise<ProduceItem> {
   return useMockOrReal(
     async () => {
       await delay(600);
@@ -356,8 +407,8 @@ export async function submitProduce(produce: Omit<ProduceItem, 'id'>): Promise<P
       return newItem;
     },
     async (token) => {
-      return apiCall<ProduceItem>('POST', '/produce', produce);
-    }
+      return apiCall<ProduceItem>("POST", "/produce", produce);
+    },
   );
 }
 
@@ -372,7 +423,9 @@ export async function submitProduce(produce: Omit<ProduceItem, 'id'>): Promise<P
  *   - location: string
  *   - image: string (base64 or URL)
  */
-export async function submitRequirement(req: Omit<RequirementItem, 'id'>): Promise<RequirementItem> {
+export async function submitRequirement(
+  req: Omit<RequirementItem, "id">,
+): Promise<RequirementItem> {
   return useMockOrReal(
     async () => {
       await delay(600);
@@ -381,8 +434,8 @@ export async function submitRequirement(req: Omit<RequirementItem, 'id'>): Promi
       return newItem;
     },
     async (token) => {
-      return apiCall<RequirementItem>('POST', '/requirements', req);
-    }
+      return apiCall<RequirementItem>("POST", "/requirements", req);
+    },
   );
 }
 
@@ -399,31 +452,31 @@ export async function fetchNotifications(): Promise<NotificationItem[]> {
       await delay(300);
       return [
         {
-          id: 'n-1',
-          title: 'New match found',
-          message: 'A high-quality match is available.',
-          time: '2m ago',
+          id: "n-1",
+          title: "New match found",
+          message: "A high-quality match is available.",
+          time: "2m ago",
           read: false,
         },
         {
-          id: 'n-2',
-          title: 'Cluster update',
-          message: 'A nearby supply cluster just got 4 more farms.',
-          time: '12m ago',
+          id: "n-2",
+          title: "Cluster update",
+          message: "A nearby supply cluster just got 4 more farms.",
+          time: "12m ago",
           read: true,
         },
         {
-          id: 'n-3',
-          title: 'Action required',
-          message: 'Please confirm the latest connection request.',
-          time: '1h ago',
+          id: "n-3",
+          title: "Action required",
+          message: "Please confirm the latest connection request.",
+          time: "1h ago",
           read: false,
         },
       ];
     },
     async (token) => {
-      return apiCall<NotificationItem[]>('GET', '/notifications');
-    }
+      return apiCall<NotificationItem[]>("GET", "/notifications");
+    },
   );
 }
 
@@ -437,24 +490,24 @@ export async function fetchChatThreads(): Promise<ChatThread[]> {
       await delay(350);
       return [
         {
-          threadId: 't-1',
-          matchId: 'match-101',
-          lastActive: '5m ago',
+          threadId: "t-1",
+          matchId: "match-101",
+          lastActive: "5m ago",
           unread: 2,
-          lastMessage: 'Are you ready to complete this transaction?',
+          lastMessage: "Are you ready to complete this transaction?",
         },
         {
-          threadId: 't-2',
-          matchId: 'match-102',
-          lastActive: '1h ago',
+          threadId: "t-2",
+          matchId: "match-102",
+          lastActive: "1h ago",
           unread: 0,
           lastMessage: "Let's finalize the delivery schedule.",
         },
       ];
     },
     async (token) => {
-      return apiCall<ChatThread[]>('GET', '/chats/threads');
-    }
+      return apiCall<ChatThread[]>("GET", "/chats/threads");
+    },
   );
 }
 
@@ -469,8 +522,8 @@ export async function fetchChatMessages(threadId: string): Promise<any[]> {
       return [];
     },
     async (token) => {
-      return apiCall<any[]>('GET', `/chats/threads/${threadId}/messages`);
-    }
+      return apiCall<any[]>("GET", `/chats/threads/${threadId}/messages`);
+    },
   );
 }
 
@@ -478,15 +531,20 @@ export async function fetchChatMessages(threadId: string): Promise<any[]> {
  * Send a chat message
  * Endpoint: POST /chats/threads/:threadId/messages
  */
-export async function sendChatMessage(threadId: string, message: string): Promise<any> {
+export async function sendChatMessage(
+  threadId: string,
+  message: string,
+): Promise<any> {
   return useMockOrReal(
     async () => {
       await delay(200);
       return { id: `msg-${Date.now()}`, text: message, timestamp: new Date() };
     },
     async (token) => {
-      return apiCall<any>('POST', `/chats/threads/${threadId}/messages`, { message });
-    }
+      return apiCall<any>("POST", `/chats/threads/${threadId}/messages`, {
+        message,
+      });
+    },
   );
 }
 
@@ -501,13 +559,18 @@ export async function sendChatMessage(threadId: string, message: string): Promis
  *   - accessToken: string
  *   - refreshToken: string (optional)
  */
-export async function login(email: string, password: string): Promise<{ profile: UserProfile; accessToken: string }> {
+export async function login(
+  email: string,
+  password: string,
+): Promise<{ profile: UserProfile; accessToken: string }> {
   return useMockOrReal(
     async () => {
       await delay(600);
 
       // Check farmers
-      const farmer = farmers.find((f) => f.email === email && f.password === password);
+      const farmer = farmers.find(
+        (f) => f.email === email && f.password === password,
+      );
       if (farmer) {
         const { password: _, ...profile } = farmer;
         const token: AuthToken = {
@@ -519,7 +582,9 @@ export async function login(email: string, password: string): Promise<{ profile:
       }
 
       // Check buyers
-      const buyer = buyers.find((b) => b.email === email && b.password === password);
+      const buyer = buyers.find(
+        (b) => b.email === email && b.password === password,
+      );
       if (buyer) {
         const { password: _, ...profile } = buyer;
         const token: AuthToken = {
@@ -530,15 +595,17 @@ export async function login(email: string, password: string): Promise<{ profile:
         return { profile, accessToken: token.accessToken };
       }
 
-      throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+      throw new ApiError(
+        401,
+        "INVALID_CREDENTIALS",
+        "Invalid email or password",
+      );
     },
     async (token) => {
-      const response = await apiCall<{ profile: UserProfile; accessToken: string }>(
-        'POST',
-        '/auth/login',
-        { email, password },
-        false
-      );
+      const response = await apiCall<{
+        profile: UserProfile;
+        accessToken: string;
+      }>("POST", "/auth/login", { email, password }, false);
 
       // Store token
       if (response.accessToken) {
@@ -549,7 +616,7 @@ export async function login(email: string, password: string): Promise<{ profile:
       }
 
       return response;
-    }
+    },
   );
 }
 
@@ -568,7 +635,7 @@ export async function register(userData: {
   email: string;
   password: string;
   location: string;
-  businessType: 'farmer' | 'buyer';
+  businessType: "farmer" | "buyer";
 }): Promise<{ profile: UserProfile; accessToken: string }> {
   return useMockOrReal(
     async () => {
@@ -588,12 +655,10 @@ export async function register(userData: {
       return { profile: newProfile, accessToken: token.accessToken };
     },
     async (token) => {
-      const response = await apiCall<{ profile: UserProfile; accessToken: string }>(
-        'POST',
-        '/auth/register',
-        userData,
-        false
-      );
+      const response = await apiCall<{
+        profile: UserProfile;
+        accessToken: string;
+      }>("POST", "/auth/register", userData, false);
 
       if (response.accessToken) {
         setAuthToken({
@@ -603,7 +668,7 @@ export async function register(userData: {
       }
 
       return response;
-    }
+    },
   );
 }
 
@@ -619,8 +684,8 @@ export async function fetchUserProfile(): Promise<UserProfile> {
       return farmers[0];
     },
     async (token) => {
-      return apiCall<UserProfile>('GET', '/auth/profile');
-    }
+      return apiCall<UserProfile>("GET", "/auth/profile");
+    },
   );
 }
 
@@ -628,15 +693,17 @@ export async function fetchUserProfile(): Promise<UserProfile> {
  * Update user profile
  * Endpoint: PUT /auth/profile
  */
-export async function updateUserProfile(profile: Partial<UserProfile>): Promise<UserProfile> {
+export async function updateUserProfile(
+  profile: Partial<UserProfile>,
+): Promise<UserProfile> {
   return useMockOrReal(
     async () => {
       await delay(400);
       return { ...farmers[0], ...profile };
     },
     async (token) => {
-      return apiCall<UserProfile>('PUT', '/auth/profile', profile);
-    }
+      return apiCall<UserProfile>("PUT", "/auth/profile", profile);
+    },
   );
 }
 
